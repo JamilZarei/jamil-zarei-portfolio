@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans-en: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans-fa: var(--font-shabnam), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #060913;
+  color: #f1f5f9;
+}
+
+body {
+  background-color: #060913;
+  color: #f1f5f9;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-sans-en);
+}
+
+html[lang="fa"] body {
+  font-family: var(--font-sans-fa);
+}
+
+::selection {
+  background-color: rgba(34, 211, 238, 0.28);
+  color: #f8fafc;
+}
+
+/* Ultra-clear frosted glass surface for readable text blocks over the 3D scene */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(10, 17, 34, 0.74),
+    rgba(6, 11, 24, 0.62)
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 20px 50px -24px rgba(0, 0, 0, 0.72);
+}
+
+/* Frosted glass cards */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(12, 20, 38, 0.76),
+    rgba(7, 12, 26, 0.64)
+  );
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px -20px rgba(0, 0, 0, 0.65);
+}
+
+@media (min-width: 768px) {
+  .glass-surface {
+    background: linear-gradient(
+      145deg,
+      rgba(12, 20, 38, 0.56),
+      rgba(7, 12, 26, 0.42)
+    );
+  }
+
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      rgba(14, 23, 44, 0.62),
+      rgba(8, 13, 28, 0.48)
+    );
+  }
+}
+
+.glass-panel-hover {
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(34, 211, 238, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 42px -18px rgba(34, 211, 238, 0.22);
+}
