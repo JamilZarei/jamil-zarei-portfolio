@@ -74,7 +74,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
                   </h3>
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:mt-1.5">
+                <p className="body-copy mt-2 text-xs leading-relaxed text-slate-300 sm:mt-1.5">
                   {group.subtitle[locale]}
                 </p>
 

@@ -97,7 +97,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
           {/* Open-Flow Bio & Software Path (Zero Box-in-Box Nesting) */}
           <div className="min-w-0 lg:col-span-8">
             <div className="glass-surface flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8">
-              <div className="space-y-4 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8 md:text-justify">
+              <div className="body-copy space-y-4 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8">
                 {about.paragraphs[locale].map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
@@ -109,7 +109,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                   <Cpu className="h-4 w-4 shrink-0" />
                   <span>{about.learningPathHeading[locale]}</span>
                 </div>
-                <p className="mt-2 text-sm leading-7 text-slate-300 md:text-justify">
+                <p className="body-copy mt-2 text-sm leading-7 text-slate-300">
                   {about.learningPathBody[locale]}
                 </p>
               </div>
@@ -222,11 +222,11 @@ export function AboutSection({ locale }: { locale: Locale }) {
                       <p className="mt-1 text-sm font-medium text-cyan-300/95">
                         {item.organization[locale]}
                       </p>
-                      <p className="mt-3 text-sm leading-relaxed text-slate-200/90 md:text-justify">
+                      <p className="body-copy mt-3 text-sm leading-relaxed text-slate-200/90">
                         {item.summary[locale]}
                       </p>
 
-                      <ul className="mt-3.5 space-y-1.5 text-xs leading-relaxed text-slate-300">
+                      <ul className="body-copy mt-3.5 space-y-1.5 text-xs leading-relaxed text-slate-300">
                         {item.highlights[locale].map((line, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400/80" />
@@ -290,7 +290,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                   {cred.issuer[locale]}
                 </p>
                 {cred.detail && (
-                  <p className="mt-3 text-sm leading-relaxed text-slate-200">
+                  <p className="body-copy mt-3 text-sm leading-relaxed text-slate-200">
                     {cred.detail[locale]}
                   </p>
                 )}
@@ -331,7 +331,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                   {cred.issuer[locale]}
                 </p>
                 {cred.detail && (
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  <p className="body-copy mt-2 text-xs leading-relaxed text-slate-300">
                     {cred.detail[locale]}
                   </p>
                 )}

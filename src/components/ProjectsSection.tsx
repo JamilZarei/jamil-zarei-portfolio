@@ -119,7 +119,7 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                 <h3 className="mt-3.5 text-lg font-bold text-white transition group-hover:text-cyan-200">
                   {project.title[locale]}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300 md:text-justify">
+                <p className="body-copy mt-2 text-sm leading-relaxed text-slate-300">
                   {project.tagline[locale]}
                 </p>
 
@@ -214,7 +214,7 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                 {copy.projects.roleLabel}: {selected.role[locale]}
               </p>
 
-              <p className="mt-5 text-sm leading-7 text-slate-100 sm:text-base md:text-justify">
+              <p className="body-copy mt-5 text-sm leading-7 text-slate-100 sm:text-base">
                 {selected.summary[locale]}
               </p>
 
@@ -222,7 +222,7 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
                   {copy.projects.highlightsTitle}
                 </h4>
-                <ul className="mt-3 space-y-2 text-sm text-slate-200">
+                <ul className="body-copy mt-3 space-y-2 text-sm text-slate-200">
                   {selected.highlights[locale].map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />

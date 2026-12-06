@@ -32,7 +32,7 @@ export function SectionHeader({
           </h2>
 
           {description && (
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base md:text-justify">
+            <p className="body-copy mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
               {description}
             </p>
           )}

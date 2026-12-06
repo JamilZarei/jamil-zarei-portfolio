@@ -44,7 +44,7 @@ export function HeroSection({ locale }: { locale: Locale }) {
                 </span>
               </p>
 
-              <p className="mt-5 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8 md:text-justify">
+              <p className="body-copy mt-5 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8">
                 {profile.subheadline[locale]}
               </p>
 

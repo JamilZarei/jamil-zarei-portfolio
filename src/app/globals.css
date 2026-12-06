@@ -117,6 +117,22 @@ html[lang="fa"] .font-mono {
     0 20px 44px -20px rgba(34, 211, 238, 0.2);
 }
 
+/* Responsive paragraph justification: always justified in English, desktop-justified in Persian */
+.body-copy {
+  text-align: start;
+}
+
+@media (min-width: 768px) {
+  .body-copy {
+    text-align: justify;
+  }
+}
+
+html[lang="en"] .body-copy {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
 /* Subtle engineering hairline section divider */
 .section-divider {
   height: 1px;
