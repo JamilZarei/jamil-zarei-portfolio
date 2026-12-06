@@ -15,8 +15,8 @@ export const portfolioContent: PortfolioContent = {
       fa: "مهندس نفت با تجربه میدانی و پژوهشی در مخازن نفت و گاز؛ علاقه‌مند به توسعه نرم‌افزارهای مهندسی و عمومی با بهره‌گیری از مهارت‌های برنامه‌نویسی و هوش مصنوعی.",
     },
     location: {
-      en: "Tehran, Iran · Open to On-Site & Remote Roles",
-      fa: "تهران، ایران · آماده همکاری حضوری و ریموت",
+      en: "Tehran, Iran",
+      fa: "تهران، ایران",
     },
     availability: {
       en: "Petroleum Engineering & AI Software Engineering",

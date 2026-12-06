@@ -22,7 +22,7 @@ export function SectionHeader({
               {index}
             </span>
             <span className="h-px w-8 bg-cyan-400/50" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">
+            <span className="text-xs font-semibold tracking-wide text-cyan-300">
               {eyebrow}
             </span>
           </div>

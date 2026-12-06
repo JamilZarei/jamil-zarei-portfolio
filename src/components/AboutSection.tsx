@@ -121,7 +121,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
         <div className="mt-16 sm:mt-20">
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
             <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-cyan-400">
+              <span className="text-xs font-semibold tracking-wide text-cyan-400">
                 {locale === "fa" ? "خط زمانی" : "Chronology"}
               </span>
               <h3 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
@@ -278,7 +278,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                     <Award className="h-3.5 w-3.5" />
                     {copy.about.honorsLabel}
                   </span>
-                  <span className="font-mono text-xs text-amber-200/75">
+                  <span className="text-xs text-amber-200/80">
                     {cred.date[locale]}
                   </span>
                 </div>
@@ -319,7 +319,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                     <ShieldCheck className="h-3.5 w-3.5" />
                     {copy.about.certificationsLabel}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="text-[11px] text-slate-400">
                     {cred.date[locale]}
                   </span>
                 </div>

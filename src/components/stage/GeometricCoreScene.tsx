@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
 import * as THREE from "three";
 import type { StageQualityConfig } from "@/lib/quality-tier";
 
@@ -13,65 +12,290 @@ interface GeometricCoreSceneProps {
   isRtl: boolean;
 }
 
-function createSoftCircleTexture(): THREE.CanvasTexture | null {
-  if (typeof document === "undefined") return null;
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
+/* -------------------------------------------------------------------------- */
+/* 1. CINEMATIC SILK AURORA RIBBON SHADER (True Folds + Specular + Cursor)    */
+/* -------------------------------------------------------------------------- */
+const SILK_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform float uOffset;
+  uniform float uSpeed;
+  uniform float uScroll;
+  uniform vec2 uPointer;
 
-  const half = size / 2;
-  const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
-  gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-  gradient.addColorStop(0.28, "rgba(255, 255, 255, 0.85)");
-  gradient.addColorStop(0.6, "rgba(255, 255, 255, 0.22)");
-  gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying float vWave;
+  varying float vCursorProximity;
 
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
+  float silkHeight(vec2 p, float t, float off, vec2 ptr) {
+    float w1 = sin(p.x * 0.42 + t * 0.52 + off) * 0.72;
+    float w2 = cos(p.x * 0.78 - t * 0.36 + p.y * 0.55 + off * 1.35) * 0.42;
+    float w3 = sin((p.x * 0.28 + p.y * 0.85) + t * 0.28 + off * 0.7) * 0.32;
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-}
+    // Tactile ripple lift near the visitor's cursor
+    vec2 ptrWorld = vec2(ptr.x * 6.5, ptr.y * 3.4);
+    float dist = length(p - ptrWorld);
+    float ripple = sin(dist * 1.8 - t * 2.4) * exp(-dist * 0.38) * 0.48;
+    float lift = exp(-dist * 0.28) * 0.36;
 
-function createParticleField(count: number): {
-  positions: Float32Array;
-  colors: Float32Array;
-} {
+    return w1 + w2 + w3 + ripple + lift;
+  }
+
+  void main() {
+    vUv = uv;
+    float t = uTime * uSpeed;
+    vec3 pos = position;
+
+    // Gentle longitudinal drape curve
+    float drape = sin(pos.x * 0.24 + t * 0.32 + uOffset + uScroll * 1.4) * 0.55;
+    pos.y += drape;
+
+    float h = silkHeight(pos.xy, t, uOffset, uPointer);
+    pos.z += h;
+    vWave = h;
+
+    // Analytical finite-difference normal for realistic glowing silk folds
+    float eps = 0.08;
+    float hx = silkHeight(pos.xy + vec2(eps, 0.0), t, uOffset, uPointer);
+    float hy = silkHeight(pos.xy + vec2(0.0, eps), t, uOffset, uPointer);
+    vec3 localN = normalize(vec3(-(hx - h) / eps, -(hy - h) / eps, 1.0));
+
+    vec2 ptrWorld = vec2(uPointer.x * 6.5, uPointer.y * 3.4);
+    float dist = length(pos.xy - ptrWorld);
+    vCursorProximity = exp(-dist * 0.34);
+
+    vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+    vNormalW = normalize(mat3(modelMatrix) * localN);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const SILK_FRAG = /* glsl */ `
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  uniform vec3 uColorHighlight;
+  uniform float uOpacity;
+  uniform float uScroll;
+
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vViewDir;
+  varying float vWave;
+  varying float vCursorProximity;
+
+  void main() {
+    vec3 N = normalize(vNormalW);
+    vec3 V = normalize(vViewDir);
+    // Double-sided silk normal alignment
+    if (!gl_FrontFacing) N = -N;
+
+    float ndotv = clamp(dot(N, V), 0.0, 1.0);
+    // Luminous backlit silk fold sheen (Fresnel edge glow)
+    float foldSheen = pow(1.0 - ndotv, 2.15);
+
+    // Directional gliding specular across silk ridges
+    vec3 lightDir = normalize(vec3(0.45, 0.72, 0.65));
+    vec3 halfVec = normalize(lightDir + V);
+    float spec = pow(max(dot(N, halfVec), 0.0), 18.0);
+
+    // Subtle organic silk micro-fibers
+    float fibers = 0.78 + 0.22 * sin(vUv.y * 62.0 + vWave * 3.8);
+
+    // Feathered soft ribbon edges
+    float edgeV = sin(vUv.y * 3.14159265);
+    float edgeH = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+    float mask = pow(edgeV, 1.75) * edgeH;
+
+    // Color choreography subtly warms slightly as visitor scrolls down
+    float gradMix = clamp(vUv.x * 0.72 + vWave * 0.28 + 0.18, 0.0, 1.0);
+    vec3 baseCol = mix(uColorA, uColorB, gradMix);
+    vec3 warmGold = vec3(0.98, 0.75, 0.24);
+    baseCol = mix(baseCol, warmGold, uScroll * 0.14 * smoothstep(0.35, 0.9, vUv.x));
+
+    // Combine deep velvet body + bright fold sheen + specular + cursor radiance
+    vec3 color = baseCol * (0.48 + foldSheen * 1.15);
+    color += uColorHighlight * spec * 0.65;
+    color += mix(uColorHighlight, warmGold, 0.35) * vCursorProximity * 0.55;
+
+    float alpha = mask * fibers * (0.42 + foldSheen * 0.68 + vCursorProximity * 0.28) * uOpacity;
+    gl_FragColor = vec4(color, clamp(alpha, 0.0, 0.92));
+  }
+`;
+
+/* -------------------------------------------------------------------------- */
+/* 2. GPU FLOWING SILK DUST SHADER (Particles Riding the Wave Stream)         */
+/* -------------------------------------------------------------------------- */
+const DUST_VERT = /* glsl */ `
+  attribute vec3 aColor;
+  attribute float aPhase;
+  attribute float aSize;
+
+  uniform float uTime;
+  uniform float uScroll;
+  uniform float uPixelRatio;
+  uniform vec2 uPointer;
+
+  varying vec3 vColor;
+  varying float vTwinkle;
+
+  void main() {
+    vColor = aColor;
+    vec3 pos = position;
+
+    // Drift horizontally along the silk current and wrap seamlessly
+    float driftX = mod(pos.x + uTime * (0.18 + aPhase * 0.08) + 10.5, 21.0) - 10.5;
+    pos.x = driftX;
+
+    // Ride the same gentle sinusoidal current as the silk ribbons
+    pos.y += sin(pos.x * 0.34 + uTime * 0.42 + aPhase * 6.2831) * 0.58;
+    pos.z += cos(pos.x * 0.46 - uTime * 0.32 + aPhase * 4.2) * 0.45;
+
+    // Subtle pointer pull
+    vec2 ptrWorld = vec2(uPointer.x * 6.0, uPointer.y * 3.2);
+    float dist = length(pos.xy - ptrWorld);
+    pos.z += exp(-dist * 0.36) * 0.45;
+
+    vTwinkle = 0.55 + 0.45 * sin(uTime * 1.4 + aPhase * 24.0);
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPos;
+    gl_PointSize = aSize * uPixelRatio * (10.5 / max(1.0, -mvPos.z));
+  }
+`;
+
+const DUST_FRAG = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vColor;
+  varying float vTwinkle;
+
+  void main() {
+    // Crisp soft circular bokeh falloff (zero square pixels)
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float glow = smoothstep(0.5, 0.04, d);
+    float core = smoothstep(0.24, 0.0, d);
+
+    vec3 col = vColor + vec3(0.35) * core;
+    gl_FragColor = vec4(col, glow * vTwinkle * uOpacity);
+  }
+`;
+
+function createFlowingDustBuffers(count: number) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const sizes = new Float32Array(count);
 
   const cyan = new THREE.Color("#38bdf8");
+  const brightCyan = new THREE.Color("#67e8f9");
   const indigo = new THREE.Color("#818cf8");
-  const gold = new THREE.Color("#f59e0b");
+  const gold = new THREE.Color("#fbbf24");
 
-  let seed = 4219;
-  const nextRand = () => {
+  let seed = 8317;
+  const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
   for (let i = 0; i < count; i++) {
-    const spreadX = (nextRand() - 0.5) * 18;
-    const spreadY = (nextRand() - 0.5) * 11;
-    const spreadZ = -1.5 - nextRand() * 9.5;
+    positions[i * 3] = (rand() - 0.5) * 21;
+    // Concentrate particles along the central silk band for cohesive flow
+    const band = (rand() - 0.5) + (rand() - 0.5);
+    positions[i * 3 + 1] = band * 3.4;
+    positions[i * 3 + 2] = -0.8 - rand() * 4.5;
 
-    positions[i * 3] = spreadX;
-    positions[i * 3 + 1] = spreadY;
-    positions[i * 3 + 2] = spreadZ;
+    phases[i] = rand();
+    sizes[i] = 2.6 + rand() * 5.2;
 
-    const pick = nextRand();
-    const c = pick < 0.54 ? cyan : pick < 0.86 ? indigo : gold;
+    const pick = rand();
+    const c =
+      pick < 0.42
+        ? cyan
+        : pick < 0.65
+          ? brightCyan
+          : pick < 0.84
+            ? indigo
+            : gold;
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
     colors[i * 3 + 2] = c.b;
   }
 
-  return { positions, colors };
+  return { positions, colors, phases, sizes };
 }
+
+interface RibbonConfig {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  size: [number, number];
+  offset: number;
+  speed: number;
+  baseOpacity: number;
+  colorA: string;
+  colorB: string;
+  highlight: string;
+}
+
+const RIBBONS: RibbonConfig[] = [
+  {
+    position: [0, 0.35, -1.5],
+    rotation: [-0.22, 0.04, -0.14],
+    size: [20, 4.6],
+    offset: 0.0,
+    speed: 0.95,
+    baseOpacity: 0.48,
+    colorA: "#0284c7",
+    colorB: "#6366f1",
+    highlight: "#67e8f9",
+  },
+  {
+    position: [0, -0.35, -2.35],
+    rotation: [0.14, -0.05, 0.1],
+    size: [21, 4.0],
+    offset: 1.9,
+    speed: 0.82,
+    baseOpacity: 0.42,
+    colorA: "#22d3ee",
+    colorB: "#d97706",
+    highlight: "#fde68a",
+  },
+  {
+    position: [0, 0.95, -3.1],
+    rotation: [-0.12, 0.06, -0.08],
+    size: [19, 4.2],
+    offset: 3.7,
+    speed: 0.74,
+    baseOpacity: 0.34,
+    colorA: "#6366f1",
+    colorB: "#06b6d4",
+    highlight: "#a5f3fc",
+  },
+  {
+    position: [0, -1.05, -3.7],
+    rotation: [0.24, -0.04, 0.16],
+    size: [22, 3.6],
+    offset: 5.2,
+    speed: 0.68,
+    baseOpacity: 0.28,
+    colorA: "#0e7490",
+    colorB: "#f59e0b",
+    highlight: "#fcd34d",
+  },
+  {
+    position: [0, 0.15, -4.3],
+    rotation: [-0.08, 0.03, -0.2],
+    size: [22, 5.0],
+    offset: 2.8,
+    speed: 0.6,
+    baseOpacity: 0.22,
+    colorA: "#312e81",
+    colorB: "#0891b2",
+    highlight: "#38bdf8",
+  },
+];
 
 export function GeometricCoreScene({
   scrollProgressRef,
@@ -79,333 +303,173 @@ export function GeometricCoreScene({
   quality,
   isRtl,
 }: GeometricCoreSceneProps) {
-  const heroGroupRef = useRef<THREE.Group>(null);
-  const knotRef = useRef<THREE.Mesh>(null);
-  const innerCoreRef = useRef<THREE.Mesh>(null);
-  const shellWireRef = useRef<THREE.Mesh>(null);
-  const ringARef = useRef<THREE.Mesh>(null);
-  const ringBRef = useRef<THREE.Mesh>(null);
+  const rigRef = useRef<THREE.Group>(null);
+  const { camera, size, gl } = useThree();
 
-  const strataGroupRef = useRef<THREE.Group>(null);
-  const strataMeshRef = useRef<THREE.Mesh>(null);
-  const strataMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const strataSecondaryMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const segX = quality.tier === "full" ? 128 : 64;
+  const segY = quality.tier === "full" ? 40 : 20;
+  const activeRibbons = quality.tier === "full" ? RIBBONS : RIBBONS.slice(0, 3);
 
-  const particlesRef = useRef<THREE.Points>(null);
-  const particlesMatRef = useRef<THREE.PointsMaterial>(null);
-
-  const knotMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
-  const coreMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const wireMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const ringAMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const ringBMatRef = useRef<THREE.MeshBasicMaterial>(null);
-
-  const { camera, size } = useThree();
-
-  const particleTexture = useMemo(() => createSoftCircleTexture(), []);
-  useEffect(() => {
-    return () => {
-      particleTexture?.dispose();
-    };
-  }, [particleTexture]);
-
-  const { positions, colors } = useMemo(
-    () => createParticleField(quality.particleCount),
-    [quality.particleCount]
+  const ribbonMaterials = useMemo(
+    () =>
+      activeRibbons.map(
+        (cfg) =>
+          new THREE.ShaderMaterial({
+            vertexShader: SILK_VERT,
+            fragmentShader: SILK_FRAG,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+              uTime: { value: 0 },
+              uOffset: { value: cfg.offset },
+              uSpeed: { value: cfg.speed },
+              uScroll: { value: 0 },
+              uPointer: { value: new THREE.Vector2(0, 0) },
+              uColorA: { value: new THREE.Color(cfg.colorA) },
+              uColorB: { value: new THREE.Color(cfg.colorB) },
+              uColorHighlight: { value: new THREE.Color(cfg.highlight) },
+              uOpacity: { value: cfg.baseOpacity },
+            },
+          })
+      ),
+    [activeRibbons]
   );
 
-  // Build reusable reservoir strata plane geometry
-  const strataSegments = quality.tier === "full" ? 42 : 24;
-  const strataGeometry = useMemo(() => {
-    const geom = new THREE.PlaneGeometry(24, 15, strataSegments, strataSegments);
-    return geom;
-  }, [strataSegments]);
+  useEffect(
+    () => () => ribbonMaterials.forEach((m) => m.dispose()),
+    [ribbonMaterials]
+  );
 
-  useEffect(() => {
-    return () => {
-      strataGeometry.dispose();
-    };
-  }, [strataGeometry]);
+  const dustCount = quality.tier === "full" ? 260 : 110;
+  const dust = useMemo(() => createFlowingDustBuffers(dustCount), [dustCount]);
+
+  const dustMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: DUST_VERT,
+        fragmentShader: DUST_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uScroll: { value: 0 },
+          uPixelRatio: { value: Math.min(2, gl.getPixelRatio()) },
+          uPointer: { value: new THREE.Vector2(0, 0) },
+          uOpacity: { value: 0.72 },
+        },
+      }),
+    [gl]
+  );
+
+  useEffect(() => () => dustMaterial.dispose(), [dustMaterial]);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     const scroll = scrollProgressRef.current;
-    const isWide = size.width >= 900;
     const isMobile = size.width < 768;
-    const damp = Math.min(1, delta * 4);
+    const damp = Math.min(1, delta * 3.6);
 
-    // Phase 1: Hero 3D Sculpture — vivid in Hero, smoothly glides away & fades out past scroll 0.24
-    const heroVisibility = THREE.MathUtils.clamp(1 - scroll * 4.4, 0, 1);
-    const sideSign = isRtl ? -1 : 1;
-    const baseOffsetX = isWide ? 2.55 * sideSign : 0;
+    // Scroll mood choreography: vivid in Hero, calmer in About/Skills, whisper-soft in Projects/Contact
+    const moodIntensity =
+      1 -
+      THREE.MathUtils.smoothstep(scroll, 0.12, 0.55) * 0.34 -
+      THREE.MathUtils.smoothstep(scroll, 0.62, 0.96) * 0.28;
 
-    if (heroGroupRef.current) {
-      const targetX = baseOffsetX + (1 - heroVisibility) * 1.4 * sideSign;
-      const targetY =
-        (isMobile ? 1.55 : 0.08) + (1 - heroVisibility) * (isMobile ? 1.4 : 2.1);
-      const targetZ = (isMobile ? -2.2 : -0.35) - (1 - heroVisibility) * 2.2;
-      const baseScale = isMobile ? 0.56 : 0.96;
-      const targetScale = baseScale * (0.65 + 0.35 * heroVisibility);
+    const mirrorX = isRtl ? -1 : 1;
 
-      heroGroupRef.current.position.x = THREE.MathUtils.lerp(
-        heroGroupRef.current.position.x,
-        targetX,
+    ribbonMaterials.forEach((mat, i) => {
+      mat.uniforms.uTime.value = t;
+      mat.uniforms.uScroll.value = scroll;
+      mat.uniforms.uOpacity.value =
+        activeRibbons[i].baseOpacity * moodIntensity * (isMobile ? 0.85 : 1.0);
+      mat.uniforms.uPointer.value.x = THREE.MathUtils.lerp(
+        mat.uniforms.uPointer.value.x,
+        pointerRef.current.x,
         damp
       );
-      heroGroupRef.current.position.y = THREE.MathUtils.lerp(
-        heroGroupRef.current.position.y,
-        targetY,
+      mat.uniforms.uPointer.value.y = THREE.MathUtils.lerp(
+        mat.uniforms.uPointer.value.y,
+        pointerRef.current.y,
         damp
       );
-      heroGroupRef.current.position.z = THREE.MathUtils.lerp(
-        heroGroupRef.current.position.z,
-        targetZ,
+    });
+
+    dustMaterial.uniforms.uTime.value = t;
+    dustMaterial.uniforms.uScroll.value = scroll;
+    dustMaterial.uniforms.uOpacity.value =
+      (isMobile ? 0.5 : 0.75) * moodIntensity;
+    dustMaterial.uniforms.uPointer.value.x = THREE.MathUtils.lerp(
+      dustMaterial.uniforms.uPointer.value.x,
+      pointerRef.current.x,
+      damp
+    );
+    dustMaterial.uniforms.uPointer.value.y = THREE.MathUtils.lerp(
+      dustMaterial.uniforms.uPointer.value.y,
+      pointerRef.current.y,
+      damp
+    );
+
+    if (rigRef.current) {
+      const targetRotZ = (scroll - 0.15) * 0.18 * mirrorX;
+      const targetPosY = -scroll * 0.75;
+      rigRef.current.rotation.z = THREE.MathUtils.lerp(
+        rigRef.current.rotation.z,
+        targetRotZ,
         damp
       );
-      const s = THREE.MathUtils.lerp(
-        heroGroupRef.current.scale.x,
-        targetScale,
+      rigRef.current.position.y = THREE.MathUtils.lerp(
+        rigRef.current.position.y,
+        targetPosY,
         damp
       );
-      heroGroupRef.current.scale.setScalar(s);
-      heroGroupRef.current.visible = heroVisibility > 0.01;
     }
 
-    if (knotMatRef.current) {
-      knotMatRef.current.opacity = heroVisibility * 0.96;
-    }
-    if (coreMatRef.current) {
-      coreMatRef.current.opacity = heroVisibility * 0.9;
-    }
-    if (wireMatRef.current) {
-      wireMatRef.current.opacity = heroVisibility * 0.22;
-    }
-    if (ringAMatRef.current) {
-      ringAMatRef.current.opacity = heroVisibility * 0.52;
-    }
-    if (ringBMatRef.current) {
-      ringBMatRef.current.opacity = heroVisibility * 0.38;
-    }
-
-    if (knotRef.current) {
-      knotRef.current.rotation.y = t * 0.24;
-      knotRef.current.rotation.x = t * 0.14;
-    }
-    if (innerCoreRef.current) {
-      innerCoreRef.current.rotation.y = -t * 0.3;
-      innerCoreRef.current.rotation.z = t * 0.18;
-    }
-    if (shellWireRef.current) {
-      shellWireRef.current.rotation.y = -t * 0.12;
-      shellWireRef.current.rotation.x = t * 0.08;
-    }
-    if (ringARef.current) {
-      ringARef.current.rotation.x = Math.PI * 0.38;
-      ringARef.current.rotation.z = t * 0.22;
-    }
-    if (ringBRef.current) {
-      ringBRef.current.rotation.y = Math.PI * 0.28 - t * 0.18;
-      ringBRef.current.rotation.x = -Math.PI * 0.3;
-    }
-
-    // Phase 2: Subtle 3D Reservoir Strata Wave — fades in on scroll, softens gently in Contact
-    const strataFadeIn = THREE.MathUtils.smoothstep(scroll, 0.08, 0.28);
-    const contactSoften = 1 - THREE.MathUtils.smoothstep(scroll, 0.78, 0.98) * 0.55;
-    const strataIntensity = strataFadeIn * contactSoften;
-
-    if (strataMatRef.current) {
-      strataMatRef.current.opacity =
-        (isMobile ? 0.08 : 0.14) * strataIntensity;
-    }
-    if (strataSecondaryMatRef.current) {
-      strataSecondaryMatRef.current.opacity =
-        (isMobile ? 0.04 : 0.075) * strataIntensity;
-    }
-
-    if (strataGroupRef.current) {
-      strataGroupRef.current.visible = strataIntensity > 0.005;
-      strataGroupRef.current.position.y = -2.35 + Math.sin(scroll * Math.PI) * 0.25;
-      strataGroupRef.current.rotation.z = (scroll - 0.5) * 0.16;
-    }
-
-    // Animate organic reservoir strata contours
-    if (strataIntensity > 0.005) {
-      const posAttr = strataGeometry.attributes.position as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      for (let i = 0; i < posAttr.count; i++) {
-        const x = arr[i * 3];
-        const y = arr[i * 3 + 1];
-        const wave =
-          Math.sin(x * 0.38 + t * 0.45) * 0.42 +
-          Math.cos(y * 0.46 + t * 0.35 + scroll * 3.2) * 0.36 +
-          Math.sin((x + y) * 0.22 - t * 0.25) * 0.24;
-        arr[i * 3 + 2] = wave;
-      }
-      posAttr.needsUpdate = true;
-    }
-
-    // Soft circular particle drift — dimmer in lower sections so forms/copy stay ultra-clean
-    if (particlesRef.current) {
-      particlesRef.current.rotation.y = t * 0.018 + scroll * 0.28;
-      particlesRef.current.rotation.x = scroll * 0.12;
-    }
-    if (particlesMatRef.current) {
-      const particleOpacity = (isMobile ? 0.42 : 0.62) * (1 - scroll * 0.38);
-      particlesMatRef.current.opacity = particleOpacity;
-    }
-
-    // Gentle pointer parallax on desktop
     const px = quality.enableMouseParallax ? pointerRef.current.x * 0.45 : 0;
-    const py = quality.enableMouseParallax ? pointerRef.current.y * 0.3 : 0;
+    const py = quality.enableMouseParallax ? pointerRef.current.y * 0.28 : 0;
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, px, damp);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, py, damp);
-    camera.lookAt(0, 0, -1.2);
+    camera.lookAt(0, 0, -2.2);
   });
 
   return (
     <>
       <color attach="background" args={["#050811"]} />
-      <fog attach="fog" args={["#050811", 7, 19]} />
+      <fog attach="fog" args={["#050811", 8, 22]} />
 
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[5, 6, 4]} intensity={1.35} color="#bae6fd" />
-      <pointLight position={[4, 2, 4]} intensity={26} color="#22d3ee" />
-      <pointLight position={[-5, -2, 3]} intensity={20} color="#6366f1" />
-      <pointLight position={[1, 4, -2]} intensity={16} color="#f59e0b" />
-
-      {/* Phase 1: Sleek Hero 3D Sculpture (glides & fades away on scroll) */}
-      <group ref={heroGroupRef}>
-        <Float speed={1.3} rotationIntensity={0.2} floatIntensity={0.35}>
-          {/* Sculptural iridescent metallic torus knot */}
-          <mesh ref={knotRef} scale={0.92}>
-            <torusKnotGeometry
-              args={[
-                1.05,
-                0.28,
-                quality.tier === "full" ? 140 : 72,
-                quality.tier === "full" ? 28 : 16,
-                2,
-                3,
-              ]}
-            />
-            <meshPhysicalMaterial
-              ref={knotMatRef}
-              color="#0b1d38"
-              emissive="#0e7490"
-              emissiveIntensity={0.26}
-              metalness={0.86}
-              roughness={0.18}
-              clearcoat={1}
-              clearcoatRoughness={0.14}
-              transparent
-              opacity={0.96}
-            />
+      <group ref={rigRef}>
+        {activeRibbons.map((cfg, idx) => (
+          <mesh
+            key={cfg.offset}
+            material={ribbonMaterials[idx]}
+            position={cfg.position}
+            rotation={cfg.rotation}
+          >
+            <planeGeometry args={[cfg.size[0], cfg.size[1], segX, segY]} />
           </mesh>
+        ))}
 
-          {/* Subtle luminous inner geometric nucleus */}
-          <mesh ref={innerCoreRef} scale={0.52}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              ref={coreMatRef}
-              color="#f59e0b"
-              emissive="#d97706"
-              emissiveIntensity={0.75}
-              metalness={0.6}
-              roughness={0.2}
-              transparent
-              opacity={0.9}
-            />
-          </mesh>
-
-          {/* Delicate geodesic wireframe halo */}
-          <mesh ref={shellWireRef} scale={2.02}>
-            <icosahedronGeometry args={[1, 1]} />
-            <meshBasicMaterial
-              ref={wireMatRef}
-              color="#38bdf8"
-              wireframe
-              transparent
-              opacity={0.22}
-            />
-          </mesh>
-
-          {/* Ultra-fine Cyan & Gold orbital arcs */}
-          <mesh ref={ringARef}>
-            <torusGeometry args={[2.38, 0.012, 16, quality.ringSegments]} />
-            <meshBasicMaterial
-              ref={ringAMatRef}
-              color="#22d3ee"
-              transparent
-              opacity={0.52}
-            />
-          </mesh>
-          <mesh ref={ringBRef}>
-            <torusGeometry args={[2.76, 0.009, 16, quality.ringSegments]} />
-            <meshBasicMaterial
-              ref={ringBMatRef}
-              color="#f59e0b"
-              transparent
-              opacity={0.38}
-            />
-          </mesh>
-        </Float>
-      </group>
-
-      {/* Phase 2: Subtle 3D Reservoir Strata Wave Mesh (appears on scroll) */}
-      <group
-        ref={strataGroupRef}
-        position={[0, -2.35, -3.6]}
-        rotation={[-Math.PI * 0.4, 0, 0]}
-        visible={false}
-      >
-        <mesh ref={strataMeshRef} geometry={strataGeometry}>
-          <meshBasicMaterial
-            ref={strataMatRef}
-            color="#22d3ee"
-            wireframe
-            transparent
-            opacity={0}
-          />
-        </mesh>
-        <mesh
-          geometry={strataGeometry}
-          position={[0, 0, -0.55]}
-          scale={[1.04, 1.04, 1]}
-        >
-          <meshBasicMaterial
-            ref={strataSecondaryMatRef}
-            color="#f59e0b"
-            wireframe
-            transparent
-            opacity={0}
-          />
-        </mesh>
-      </group>
-
-      {/* Soft Circular Luminous Particle Field (zero square pixels) */}
-      {quality.particleCount > 0 && (
-        <points ref={particlesRef}>
+        {/* Flowing luminous dust particles riding the silk current */}
+        <points material={dustMaterial}>
           <bufferGeometry>
             <bufferAttribute
               attach="attributes-position"
-              args={[positions, 3]}
+              args={[dust.positions, 3]}
             />
-            <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+            <bufferAttribute
+              attach="attributes-aColor"
+              args={[dust.colors, 3]}
+            />
+            <bufferAttribute
+              attach="attributes-aPhase"
+              args={[dust.phases, 1]}
+            />
+            <bufferAttribute attach="attributes-aSize" args={[dust.sizes, 1]} />
           </bufferGeometry>
-          <pointsMaterial
-            ref={particlesMatRef}
-            map={particleTexture ?? undefined}
-            size={0.11}
-            vertexColors
-            transparent
-            opacity={0.6}
-            alphaTest={0.01}
-            sizeAttenuation
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
         </points>
-      )}
+      </group>
     </>
   );
 }

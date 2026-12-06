@@ -70,11 +70,11 @@ export function StageCanvas({ locale }: { locale: Locale }) {
 
   const quality = useMemo(() => getStageQualityConfig(tier), [tier]);
 
-  // Ambient glow position mirrors RTL/LTR immediately on first paint (zero dark-void flash)
+  // First-paint atmospheric aurora glow (zero black flash before WebGL mounts)
   const heroGlowPos =
     locale === "fa"
-      ? "bg-[radial-gradient(circle_at_24%_46%,rgba(34,211,238,0.16),transparent_42%),radial-gradient(circle_at_76%_78%,rgba(99,102,241,0.12),transparent_46%),radial-gradient(circle_at_30%_34%,rgba(245,158,11,0.08),transparent_36%)]"
-      : "bg-[radial-gradient(circle_at_76%_46%,rgba(34,211,238,0.16),transparent_42%),radial-gradient(circle_at_24%_78%,rgba(99,102,241,0.12),transparent_46%),radial-gradient(circle_at_70%_34%,rgba(245,158,11,0.08),transparent_36%)]";
+      ? "bg-[radial-gradient(ellipse_at_28%_45%,rgba(34,211,238,0.16),transparent_48%),radial-gradient(ellipse_at_72%_65%,rgba(99,102,241,0.14),transparent_50%),radial-gradient(ellipse_at_45%_32%,rgba(245,158,11,0.08),transparent_42%)]"
+      : "bg-[radial-gradient(ellipse_at_72%_45%,rgba(34,211,238,0.16),transparent_48%),radial-gradient(ellipse_at_28%_65%,rgba(99,102,241,0.14),transparent_50%),radial-gradient(ellipse_at_55%_32%,rgba(245,158,11,0.08),transparent_42%)]";
 
   return (
     <div
@@ -82,7 +82,6 @@ export function StageCanvas({ locale }: { locale: Locale }) {
       data-quality-tier={tier}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050811]"
     >
-      {/* Instant first-paint atmospheric backdrop */}
       <div className={`absolute inset-0 ${heroGlowPos}`} />
 
       {tier !== "static" && (
@@ -90,7 +89,7 @@ export function StageCanvas({ locale }: { locale: Locale }) {
           className="h-full w-full"
           style={{ width: "100%", height: "100%" }}
           dpr={quality.dpr}
-          camera={{ position: [0, 0, 6.4], fov: 46 }}
+          camera={{ position: [0, 0, 6.2], fov: 46 }}
           gl={{
             antialias: tier === "full",
             alpha: true,
@@ -106,8 +105,7 @@ export function StageCanvas({ locale }: { locale: Locale }) {
         </Canvas>
       )}
 
-      {/* Subtle architectural vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050811]/30 via-transparent to-[#050811]/75" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050811]/20 via-transparent to-[#050811]/72" />
     </div>
   );
 }

@@ -28,6 +28,12 @@ html[lang="fa"] body {
   font-family: var(--font-sans-fa);
 }
 
+/* Guarantee 100% Shabnam on any Persian letters/digits even inside font-mono elements */
+html[lang="fa"] .font-mono {
+  font-family: var(--font-shabnam), var(--font-jetbrains-mono), ui-monospace,
+    monospace;
+}
+
 ::selection {
   background-color: rgba(34, 211, 238, 0.28);
   color: #f8fafc;

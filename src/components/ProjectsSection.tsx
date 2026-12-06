@@ -111,7 +111,7 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                   >
                     {copy.projects.categories[project.category]}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="text-[11px] text-slate-400">
                     {project.period[locale]}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                 >
                   {copy.projects.categories[selected.category]}
                 </span>
-                <span className="font-mono text-xs text-slate-400">
+                <span className="text-xs text-slate-400">
                   {selected.period[locale]}
                 </span>
               </div>

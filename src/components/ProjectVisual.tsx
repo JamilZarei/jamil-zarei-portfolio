@@ -249,120 +249,169 @@ function renderGraphic(id: string) {
 
     case "ham-madar-crm":
       return (
-        <div className="flex h-full items-center justify-center p-4">
-          <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-indigo-400/30 bg-[#091124]/95 shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-1.5">
-              <div className="flex gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-rose-400/70" />
-                <span className="h-2 w-2 rounded-full bg-amber-400/70" />
-                <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-              </div>
-              <span dir="ltr" className="font-mono text-[9px] text-indigo-300">
-                ham-madar · CRM Pipeline
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 p-3">
-              {[
-                { title: "Lead", color: "bg-cyan-400/25 border-cyan-400/40", w1: "w-4/5", w2: "w-3/5" },
-                { title: "Active", color: "bg-indigo-400/25 border-indigo-400/40", w1: "w-full", w2: "w-2/3" },
-                { title: "Won", color: "bg-emerald-400/25 border-emerald-400/40", w1: "w-3/4", w2: "w-1/2" },
-              ].map((col) => (
-                <div key={col.title} className="rounded-lg border border-white/10 bg-white/[0.02] p-2">
-                  <div className="font-mono text-[8.5px] text-slate-400">{col.title}</div>
-                  <div className={`mt-1.5 h-5 rounded border ${col.color}`} />
-                  <div className={`mt-1.5 h-1.5 rounded bg-slate-600/60 ${col.w1}`} />
-                  <div className={`mt-1 h-1.5 rounded bg-slate-700/60 ${col.w2}`} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <svg
+          viewBox="0 0 420 180"
+          className="h-full w-full"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <radialGradient id="crmHub" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#818cf8" stopOpacity="0.32" />
+              <stop offset="60%" stopColor="#22d3ee" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#060c1b" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* Co-orbital CRM rings inspired by the name Ham-Madar */}
+          <circle cx="164" cy="92" r="68" fill="url(#crmHub)" />
+          <circle cx="164" cy="92" r="62" fill="none" stroke="rgba(129,140,248,0.32)" strokeWidth="1.2" strokeDasharray="4 4" />
+          <circle cx="164" cy="92" r="40" fill="none" stroke="rgba(34,211,238,0.45)" strokeWidth="1.3" />
+          <circle cx="164" cy="92" r="18" fill="rgba(129,140,248,0.2)" stroke="#818cf8" strokeWidth="1.6" />
+          <circle cx="164" cy="92" r="5" fill="#e0e7ff" />
+          {/* Orbiting customer/deal nodes */}
+          {[
+            { cx: 164, cy: 30, color: "#22d3ee" },
+            { cx: 218, cy: 62, color: "#fbbf24" },
+            { cx: 198, cy: 132, color: "#34d399" },
+            { cx: 112, cy: 118, color: "#818cf8" },
+            { cx: 126, cy: 52, color: "#38bdf8" },
+          ].map((node, idx) => (
+            <g key={idx}>
+              <line x1="164" y1="92" x2={node.cx} y2={node.cy} stroke="rgba(148,163,184,0.22)" strokeWidth="1" />
+              <circle cx={node.cx} cy={node.cy} r="7" fill={node.color} fillOpacity="0.2" />
+              <circle cx={node.cx} cy={node.cy} r="3.4" fill={node.color} />
+            </g>
+          ))}
+          {/* Minimal sales conversion sparkline on the right */}
+          <path d="M258 134 H382" stroke="rgba(148,163,184,0.28)" strokeWidth="1" />
+          <path
+            d="M262 126 C284 122, 296 102, 318 96 C340 90, 354 66, 378 52"
+            stroke="#22d3ee"
+            strokeWidth="2.2"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <circle cx="378" cy="52" r="7" fill="rgba(34,211,238,0.22)" />
+          <circle cx="378" cy="52" r="3.4" fill="#22d3ee" />
+          <rect x="262" y="20" width="118" height="22" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(129,140,248,0.4)" />
+          <text x="275" y="34" fill="#c7d2fe" fontSize="9.5" fontFamily="monospace">Sales Pipeline</text>
+          <text x="266" y="150" fill="#94a3b8" fontSize="9" fontFamily="monospace">Lead → Deal → Won</text>
+        </svg>
       );
 
     case "kolbe-booking-platform":
       return (
-        <div className="flex h-full items-center justify-center p-4">
-          <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-cyan-400/30 bg-[#091124]/95 shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-1.5">
-              <div className="flex gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-rose-400/70" />
-                <span className="h-2 w-2 rounded-full bg-amber-400/70" />
-                <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-              </div>
-              <span dir="ltr" className="font-mono text-[9px] text-cyan-300">
-                kolbe-ir.vercel.app
-              </span>
-            </div>
-            <div className="p-3">
-              <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
-                <span className="h-2 w-24 rounded bg-slate-500/60" />
-                <span className="rounded bg-cyan-400/80 px-2 py-0.5 font-mono text-[8px] font-bold text-slate-950">
-                  BOOK
-                </span>
-              </div>
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
-                {[0, 1, 2].map((idx) => (
-                  <div key={idx} className="overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
-                    <div
-                      className={`h-9 ${
-                        idx === 0
-                          ? "bg-gradient-to-br from-cyan-500/35 to-indigo-500/25"
-                          : idx === 1
-                            ? "bg-gradient-to-br from-amber-500/30 to-cyan-500/20"
-                            : "bg-gradient-to-br from-indigo-500/35 to-cyan-500/20"
-                      }`}
-                    />
-                    <div className="space-y-1 p-1.5">
-                      <div className="h-1.5 w-4/5 rounded bg-slate-500/70" />
-                      <div className="h-1.5 w-1/2 rounded bg-cyan-400/50" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <svg
+          viewBox="0 0 420 180"
+          className="h-full w-full"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <linearGradient id="mountainGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#060c1b" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id="cabinWindow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* Serene layered mountain contours */}
+          <path
+            d="M24 148 L112 72 L182 118 L266 56 L354 114 L396 86 V154 H24 Z"
+            fill="url(#mountainGlow)"
+          />
+          <path
+            d="M24 148 L112 72 L182 118 L266 56 L354 114 L396 86"
+            stroke="rgba(56,189,248,0.45)"
+            strokeWidth="1.5"
+            fill="none"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M42 152 Q145 124 210 134 T384 144"
+            stroke="rgba(34,211,238,0.3)"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+            fill="none"
+          />
+          {/* Minimalist A-frame Kolbe cabin */}
+          <circle cx="210" cy="110" r="32" fill="url(#cabinWindow)" opacity="0.45" />
+          <path
+            d="M168 142 L210 74 L252 142 Z"
+            fill="#0b152b"
+            stroke="#22d3ee"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M182 142 L210 96 L238 142" stroke="rgba(103,232,249,0.45)" strokeWidth="1.2" fill="none" />
+          {/* Warm glowing cabin window & doorway */}
+          <polygon points="210,104 201,119 219,119" fill="#fbbf24" fillOpacity="0.85" />
+          <rect x="203" y="125" width="14" height="17" rx="2" fill="rgba(251,191,36,0.28)" stroke="#fbbf24" strokeWidth="1.2" />
+          {/* Minimal map pin + subtle stars */}
+          <circle cx="96" cy="40" r="2" fill="#fbbf24" opacity="0.8" />
+          <circle cx="146" cy="30" r="1.5" fill="#67e8f9" opacity="0.7" />
+          <circle cx="316" cy="36" r="1.8" fill="#67e8f9" opacity="0.7" />
+          <rect x="266" y="16" width="128" height="22" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(34,211,238,0.38)" />
+          <text x="276" y="30" fill="#67e8f9" fontSize="9.5" fontFamily="monospace">kolbe-ir.vercel.app</text>
+          <text x="44" y="34" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">Next.js · FastAPI</text>
+        </svg>
       );
 
     case "sarvaragh-library":
     default:
       return (
-        <div className="flex h-full items-center justify-center p-4">
-          <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-indigo-400/30 bg-[#091124]/95 shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-1.5">
-              <div className="flex gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-rose-400/70" />
-                <span className="h-2 w-2 rounded-full bg-amber-400/70" />
-                <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-              </div>
-              <span dir="ltr" className="font-mono text-[9px] text-indigo-300">
-                sarvaragh.vercel.app
-              </span>
-            </div>
-            <div className="p-3">
-              <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
-                <span className="h-2 w-2 rounded-full bg-indigo-400" />
-                <span className="h-2 w-32 rounded bg-slate-500/60" />
-              </div>
-              <div className="mt-2.5 grid grid-cols-4 gap-2">
-                {[
-                  "from-indigo-500/40 to-cyan-500/20",
-                  "from-amber-500/35 to-rose-500/20",
-                  "from-cyan-500/40 to-emerald-500/20",
-                  "from-violet-500/40 to-indigo-500/20",
-                ].map((grad, idx) => (
-                  <div
-                    key={idx}
-                    className={`h-14 rounded-md border border-white/15 bg-gradient-to-b p-1.5 ${grad}`}
-                  >
-                    <div className="h-1 w-3/4 rounded bg-white/40" />
-                    <div className="mt-1 h-1 w-1/2 rounded bg-white/25" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <svg
+          viewBox="0 0 420 180"
+          className="h-full w-full"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <radialGradient id="bookAura" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stopColor="#818cf8" stopOpacity="0.3" />
+              <stop offset="65%" stopColor="#22d3ee" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#060c1b" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="210" cy="98" rx="145" ry="62" fill="url(#bookAura)" />
+          {/* Minimalist open book with layered luminous pages */}
+          {/* Outer back cover */}
+          <path
+            d="M116 132 Q162 118 210 132 Q258 118 304 132 L296 72 Q254 58 210 74 Q166 58 124 72 Z"
+            fill="#0b152b"
+            stroke="rgba(129,140,248,0.55)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Left rising page */}
+          <path
+            d="M210 132 Q168 112 128 122 L134 64 Q172 52 210 74 Z"
+            fill="rgba(34,211,238,0.1)"
+            stroke="#22d3ee"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Right rising page */}
+          <path
+            d="M210 132 Q252 112 292 122 L286 64 Q248 52 210 74 Z"
+            fill="rgba(129,140,248,0.12)"
+            stroke="#818cf8"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Center spine & golden bookmark ribbon */}
+          <line x1="210" y1="74" x2="210" y2="132" stroke="#e2e8f0" strokeWidth="1.4" />
+          <path d="M236 62 V94 L242 88 L248 94 V64" fill="rgba(251,191,36,0.32)" stroke="#fbbf24" strokeWidth="1.3" />
+          {/* Delicate text lines on left page */}
+          <path d="M148 80 Q174 74 196 84" stroke="rgba(148,163,184,0.45)" strokeWidth="1.2" fill="none" />
+          <path d="M146 93 Q174 87 196 97" stroke="rgba(148,163,184,0.35)" strokeWidth="1.2" fill="none" />
+          <path d="M144 106 Q172 100 194 110" stroke="rgba(148,163,184,0.28)" strokeWidth="1.2" fill="none" />
+          {/* Subtle discovery orbit arc above book */}
+          <path d="M140 52 Q210 22 280 52" stroke="rgba(56,189,248,0.4)" strokeWidth="1.2" strokeDasharray="4 4" fill="none" />
+          <circle cx="210" cy="36" r="4" fill="#fbbf24" />
+          <rect x="258" y="14" width="136" height="22" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(129,140,248,0.4)" />
+          <text x="268" y="28" fill="#c7d2fe" fontSize="9.5" fontFamily="monospace">sarvaragh.vercel.app</text>
+          <text x="38" y="30" fill="#94a3b8" fontSize="9.5" fontFamily="monospace">Open Library API</text>
+        </svg>
       );
   }
 }
