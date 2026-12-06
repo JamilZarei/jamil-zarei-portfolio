@@ -123,8 +123,8 @@ export const portfolioContent: PortfolioContent = {
           "Field participation in gas well PI flow, static/dynamic well tests, wireline setup, and production safety inspections.",
         ],
         fa: [
-          "مدل‌سازی مخزن و چاه با Petrel Re، Pipesim، بسته IPM (MBAL، PROSPER، GAP)، Eclipse 100 & 300، Saphir و StimCADE.",
-          "حضور میدانی در عملیات PI چاه گازی، آزمایش‌های استاتیک و دینامیک، راه‌اندازی Wireline و بازرسی ایمنی و تولید.",
+          "مدل‌سازی مخزن و چاه با نرم‌افزارهای Petrel Re، Pipesim، بسته IPM، Eclipse 100 & 300، Saphir و StimCADE",
+          "حضور میدانی در عملیات PI چاه گازی، آزمایش‌های استاتیک و دینامیک، راه‌اندازی Wireline و بازرسی ایمنی و تولید",
         ],
       },
       tags: ["Petrel Re", "Pipesim", "Eclipse 100/300", "IPM Package", "Saphir", "StimCADE"],
@@ -216,7 +216,7 @@ export const portfolioContent: PortfolioContent = {
       date: { en: "Dec 2021", fa: "آذر ۱۴۰۰" },
       detail: {
         en: "Recognized as a national talent, paired with elite research service at EOGPC.",
-        fa: "برگزیده به‌عنوان استعداد برتر علمی و پژوهشی همراه با دوره پژوهشی سرباز نخبه در EOGPC.",
+        fa: "برگزیده به‌عنوان استعداد برتر علمی و پژوهشی کشور همراه با دوره پژوهشی سرباز نخبه در شرکت نفت و گاز شرق",
       },
     },
     {
@@ -387,7 +387,7 @@ export const portfolioContent: PortfolioContent = {
       },
       subtitle: {
         en: "Engineering automation, backend APIs, and full-stack web apps",
-        fa: "خودکارسازی محاسبات مهندسی، توسعه وب و سرویس‌های بک‌اند",
+        fa: "خودکارسازی محاسبات مهندسی، توسعه وب و سرویس‌های سمت سرور",
       },
       accent: "indigo",
       skills: [

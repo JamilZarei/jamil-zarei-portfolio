@@ -13,58 +13,78 @@ export function HeroSection({ locale }: { locale: Locale }) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100svh] items-center pt-24 pb-12 sm:pb-16"
+      className="relative flex min-h-[100svh] flex-col justify-center pt-24 pb-20 sm:pb-24"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="glass-surface max-w-2xl rounded-3xl p-5 sm:p-10"
+          transition={{ duration: 0.55 }}
+          className="glass-surface max-w-[38rem] rounded-3xl p-6 sm:p-10"
         >
-          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium text-cyan-200 sm:text-xs">
-            <span className="leading-snug">{profile.availability[locale]}</span>
+          {/* Editorial top identity line */}
+          <div className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+            <span className="font-mono tracking-wide text-cyan-300">
+              {profile.headline[locale]}
+            </span>
+            <span className="text-slate-600">/</span>
+            <span dir="ltr" className="font-mono text-amber-300/95">
+              AI Software Engineering
+            </span>
           </div>
 
-          <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.18]">
-            <span className="mb-1.5 block text-base font-medium text-slate-300 sm:mb-2 sm:text-lg">
+          {/* Strong personal brand H1 */}
+          <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.14]">
+            <span className="bg-gradient-to-l from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent">
               {profile.name[locale]}
-            </span>
-            <span className="bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">
-              {profile.headline[locale]}
             </span>
           </h1>
 
-          <p className="mt-4 text-sm leading-relaxed text-slate-100/95 sm:mt-5 sm:text-lg md:text-justify">
+          <p className="mt-2.5 text-base font-medium text-cyan-200/90 sm:text-lg">
+            {profile.headline[locale]}
+            <span className="mx-2 text-slate-500">·</span>
+            <span dir="ltr" className="font-mono text-sm text-amber-200/90 sm:text-base">
+              AI Software Engineering
+            </span>
+          </p>
+
+          <p className="mt-5 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8 md:text-justify">
             {profile.subheadline[locale]}
           </p>
 
-          <div className="mt-4 flex items-center gap-2 text-xs text-slate-300 sm:mt-5 sm:text-sm">
+          <div className="mt-5 flex items-center gap-2 text-xs text-slate-300 sm:text-sm">
             <MapPin className="h-4 w-4 shrink-0 text-amber-400" />
             <span>{profile.location[locale]}</span>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:items-center">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
             <a
               href="#projects"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-300"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
             >
               <span>{copy.hero.viewProjects}</span>
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-white/10 hover:text-cyan-200"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-cyan-200"
             >
               <span>{copy.hero.contactMe}</span>
             </a>
           </div>
         </motion.div>
+      </div>
 
-        <div className="mt-12 inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/40 px-4 py-1.5 text-xs text-slate-300 backdrop-blur-md">
+      {/* Centered bottom scroll cue */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
+        <a
+          href="#about"
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#050811]/70 px-4 py-1.5 text-xs text-slate-300 backdrop-blur-md transition hover:border-cyan-400/40 hover:text-cyan-200"
+        >
           <ArrowDown className="h-3.5 w-3.5 text-cyan-400" />
           <span>{copy.hero.scrollHint}</span>
-        </div>
+        </a>
       </div>
     </section>
   );

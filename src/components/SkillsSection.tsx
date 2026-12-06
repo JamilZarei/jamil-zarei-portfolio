@@ -4,21 +4,25 @@ import { Cpu, Flame, Layers } from "lucide-react";
 import type { Locale } from "@/lib/locale";
 import { portfolioContent } from "@/data/portfolio";
 import { uiCopy } from "@/data/ui-copy";
+import { SectionHeader } from "./SectionHeader";
 
 const ACCENT_STYLES = {
   gold: {
-    iconBg: "bg-amber-400/15 text-amber-300 border-amber-400/30",
-    pillFeatured: "border-amber-400/40 bg-amber-400/14 text-amber-100",
+    iconBg: "bg-amber-400/15 text-amber-300 border-amber-400/35",
+    pillFeatured: "border-amber-400/50 bg-amber-400/15 text-amber-100",
+    dot: "bg-amber-400",
     Icon: Flame,
   },
   cyan: {
-    iconBg: "bg-cyan-400/15 text-cyan-300 border-cyan-400/30",
-    pillFeatured: "border-cyan-400/40 bg-cyan-400/14 text-cyan-100",
+    iconBg: "bg-cyan-400/15 text-cyan-300 border-cyan-400/35",
+    pillFeatured: "border-cyan-400/50 bg-cyan-400/15 text-cyan-100",
+    dot: "bg-cyan-400",
     Icon: Layers,
   },
   indigo: {
-    iconBg: "bg-indigo-400/15 text-indigo-300 border-indigo-400/30",
-    pillFeatured: "border-indigo-400/40 bg-indigo-400/14 text-indigo-100",
+    iconBg: "bg-violet-400/15 text-violet-300 border-violet-400/35",
+    pillFeatured: "border-violet-400/55 bg-violet-500/20 text-violet-100",
+    dot: "bg-violet-400",
     Icon: Cpu,
   },
 } as const;
@@ -27,21 +31,28 @@ export function SkillsSection({ locale }: { locale: Locale }) {
   const copy = uiCopy[locale];
 
   return (
-    <section id="skills" className="relative py-14 sm:py-24">
+    <section id="skills" className="relative py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="glass-surface rounded-3xl p-5 sm:p-8">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-400">
-            {copy.skills.eyebrow}
-          </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {copy.skills.heading}
-          </h2>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base md:text-justify">
-            {copy.skills.description}
-          </p>
-        </div>
+        <SectionHeader
+          index="02"
+          eyebrow={copy.skills.eyebrow}
+          heading={copy.skills.heading}
+          description={copy.skills.description}
+          action={
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#080f1f]/80 px-3.5 py-1.5 text-xs text-slate-300">
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                <span className="h-2 w-2 rounded-full bg-cyan-400" />
+                <span className="h-2 w-2 rounded-full bg-violet-400" />
+              </span>
+              <span>
+                {locale === "fa" ? "مهارت‌های محوری" : "Core focus areas"}
+              </span>
+            </div>
+          }
+        />
 
-        <div className="mt-6 grid items-stretch gap-5 sm:mt-8 sm:gap-6 lg:grid-cols-3">
+        <div className="grid items-stretch gap-5 sm:gap-6 lg:grid-cols-3">
           {portfolioContent.skillGroups.map((group) => {
             const style = ACCENT_STYLES[group.accent];
             const Icon = style.Icon;
@@ -63,7 +74,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
                   </h3>
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:mt-1.5 md:text-justify">
+                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:mt-1.5">
                   {group.subtitle[locale]}
                 </p>
 
@@ -73,13 +84,16 @@ export function SkillsSection({ locale }: { locale: Locale }) {
                       key={skill.name}
                       dir="ltr"
                       style={{ fontFamily: "var(--font-sans-en)" }}
-                      className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                         skill.featured
                           ? style.pillFeatured
-                          : "border-white/10 bg-white/[0.04] text-slate-200"
+                          : "border-white/10 bg-white/[0.04] text-slate-300"
                       }`}
                     >
-                      {skill.name}
+                      {skill.featured && (
+                        <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                      )}
+                      <span>{skill.name}</span>
                     </span>
                   ))}
                 </div>

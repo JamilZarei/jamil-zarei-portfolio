@@ -15,6 +15,7 @@ import type { Locale } from "@/lib/locale";
 import type { ContactChannel } from "@/data/types";
 import { portfolioContent } from "@/data/portfolio";
 import { uiCopy } from "@/data/ui-copy";
+import { SectionHeader } from "./SectionHeader";
 
 function ChannelIcon({ id }: { id: ContactChannel["id"] }) {
   switch (id) {
@@ -94,21 +95,16 @@ export function ContactSection({ locale }: { locale: Locale }) {
   };
 
   return (
-    <section id="contact" className="relative py-14 sm:py-24">
+    <section id="contact" className="relative py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="glass-surface rounded-3xl p-5 sm:p-8">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-400">
-            {copy.contact.eyebrow}
-          </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {copy.contact.heading}
-          </h2>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base md:text-justify">
-            {copy.contact.description}
-          </p>
-        </div>
+        <SectionHeader
+          index="04"
+          eyebrow={copy.contact.eyebrow}
+          heading={copy.contact.heading}
+          description={copy.contact.description}
+        />
 
-        <div className="mt-6 grid grid-cols-1 items-stretch gap-5 sm:mt-8 sm:gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-12">
           {/* Direct Contact Channels (Equal height column, strictly constrained width) */}
           <div className="glass-surface flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-5">
             <h3 className="text-base font-bold text-white">
@@ -209,7 +205,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={copy.contact.namePlaceholder}
-                      className="mt-1.5 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070d1c]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
                     />
                     {submitState.fieldErrors?.name && (
                       <p className="mt-1 text-xs text-rose-400">
@@ -233,7 +229,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={copy.contact.emailPlaceholder}
-                      className="mt-1.5 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070d1c]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
                     />
                     {submitState.fieldErrors?.email && (
                       <p className="mt-1 text-xs text-rose-400">
@@ -256,7 +252,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder={copy.contact.subjectPlaceholder}
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070d1c]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
                   />
                 </div>
 
@@ -274,7 +270,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={copy.contact.messagePlaceholder}
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#070d1c]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
                   />
                   {submitState.fieldErrors?.message && (
                     <p className="mt-1 text-xs text-rose-400">

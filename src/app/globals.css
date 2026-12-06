@@ -9,12 +9,12 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #060913;
+  background-color: #050811;
   color: #f1f5f9;
 }
 
 body {
-  background-color: #060913;
+  background-color: #050811;
   color: #f1f5f9;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -33,50 +33,65 @@ html[lang="fa"] body {
   color: #f8fafc;
 }
 
-/* Ultra-clear frosted glass surface for readable text blocks over the 3D scene */
+/* Editorial frosted glass surface for primary hero & showcase panels */
 .glass-surface {
   background: linear-gradient(
     145deg,
-    rgba(10, 17, 34, 0.74),
-    rgba(6, 11, 24, 0.62)
+    rgba(10, 17, 34, 0.78),
+    rgba(6, 10, 22, 0.66)
   );
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 20px 50px -24px rgba(0, 0, 0, 0.72);
-}
-
-/* Frosted glass cards */
-.glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(12, 20, 38, 0.76),
-    rgba(7, 12, 26, 0.64)
-  );
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 14px 36px -20px rgba(0, 0, 0, 0.65);
+    0 24px 60px -28px rgba(0, 0, 0, 0.78);
+}
+
+/* Elevated frosted card */
+.glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(13, 21, 40, 0.74),
+    rgba(7, 12, 24, 0.62)
+  );
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 36px -22px rgba(0, 0, 0, 0.7);
+}
+
+/* Prestigious gold-accented surface for Honors */
+.glass-honor {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 24, 14, 0.72),
+    rgba(11, 14, 26, 0.76)
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.16),
+    0 18px 40px -22px rgba(245, 158, 11, 0.22);
 }
 
 @media (min-width: 768px) {
   .glass-surface {
     background: linear-gradient(
       145deg,
-      rgba(12, 20, 38, 0.56),
-      rgba(7, 12, 26, 0.42)
+      rgba(10, 17, 34, 0.62),
+      rgba(6, 10, 22, 0.48)
     );
   }
 
   .glass-panel {
     background: linear-gradient(
-      145deg,
-      rgba(14, 23, 44, 0.62),
-      rgba(8, 13, 28, 0.48)
+      155deg,
+      rgba(13, 21, 40, 0.62),
+      rgba(7, 12, 24, 0.5)
     );
   }
 }
@@ -89,8 +104,22 @@ html[lang="fa"] body {
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(34, 211, 238, 0.36);
+  border-color: rgba(34, 211, 238, 0.34);
+  transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 18px 42px -18px rgba(34, 211, 238, 0.22);
+    0 20px 44px -20px rgba(34, 211, 238, 0.2);
+}
+
+/* Subtle engineering hairline section divider */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(148, 163, 184, 0.2) 20%,
+    rgba(34, 211, 238, 0.32) 50%,
+    rgba(148, 163, 184, 0.2) 80%,
+    transparent
+  );
 }

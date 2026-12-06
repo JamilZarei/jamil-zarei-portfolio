@@ -70,15 +70,22 @@ export function StageCanvas({ locale }: { locale: Locale }) {
 
   const quality = useMemo(() => getStageQualityConfig(tier), [tier]);
 
+  // Ambient glow position mirrors RTL/LTR immediately on first paint (zero dark-void flash)
+  const heroGlowPos =
+    locale === "fa"
+      ? "bg-[radial-gradient(circle_at_24%_46%,rgba(34,211,238,0.16),transparent_42%),radial-gradient(circle_at_76%_78%,rgba(99,102,241,0.12),transparent_46%),radial-gradient(circle_at_30%_34%,rgba(245,158,11,0.08),transparent_36%)]"
+      : "bg-[radial-gradient(circle_at_76%_46%,rgba(34,211,238,0.16),transparent_42%),radial-gradient(circle_at_24%_78%,rgba(99,102,241,0.12),transparent_46%),radial-gradient(circle_at_70%_34%,rgba(245,158,11,0.08),transparent_36%)]";
+
   return (
     <div
       aria-hidden="true"
       data-quality-tier={tier}
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#060913]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050811]"
     >
-      {tier === "static" ? (
-        <div className="h-full w-full bg-[radial-gradient(circle_at_72%_28%,rgba(34,211,238,0.22),transparent_42%),radial-gradient(circle_at_25%_75%,rgba(99,102,241,0.20),transparent_45%),radial-gradient(circle_at_55%_50%,rgba(245,158,11,0.08),transparent_55%)]" />
-      ) : (
+      {/* Instant first-paint atmospheric backdrop */}
+      <div className={`absolute inset-0 ${heroGlowPos}`} />
+
+      {tier !== "static" && (
         <Canvas
           className="h-full w-full"
           style={{ width: "100%", height: "100%" }}
@@ -86,7 +93,7 @@ export function StageCanvas({ locale }: { locale: Locale }) {
           camera={{ position: [0, 0, 6.4], fov: 46 }}
           gl={{
             antialias: tier === "full",
-            alpha: false,
+            alpha: true,
             powerPreference: "high-performance",
           }}
         >
@@ -99,8 +106,8 @@ export function StageCanvas({ locale }: { locale: Locale }) {
         </Canvas>
       )}
 
-      {/* Subtle vignette so foreground text stays readable without hiding the 3D scene */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060913]/20 via-transparent to-[#060913]/65" />
+      {/* Subtle architectural vignette */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050811]/30 via-transparent to-[#050811]/75" />
     </div>
   );
 }

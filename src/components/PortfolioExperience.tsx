@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
 import type { Locale } from "@/lib/locale";
 import type { SectionId } from "@/data/types";
 import { portfolioContent } from "@/data/portfolio";
@@ -21,28 +21,40 @@ export function PortfolioExperience({ locale }: { locale: Locale }) {
   const copy = uiCopy[locale];
   const { profile } = portfolioContent;
 
+  // Deterministic scroll-spy that tracks exact section boundaries + bottom-of-page Contact
   useEffect(() => {
-    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
+    const updateActiveSection = () => {
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
 
-    if (elements.length === 0) return;
+      if (scrollY + viewportHeight >= docHeight - 80) {
+        setActiveSection("contact");
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      const probeLine = Math.max(160, viewportHeight * 0.45);
+      let current: SectionId = "hero";
 
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id as SectionId);
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeLine) {
+          current = id;
         }
-      },
-      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   return (
@@ -52,17 +64,27 @@ export function PortfolioExperience({ locale }: { locale: Locale }) {
 
       <main className="relative z-10 overflow-x-clip">
         <HeroSection locale={locale} />
+        <div className="section-divider mx-auto max-w-6xl" />
         <AboutSection locale={locale} />
+        <div className="section-divider mx-auto max-w-6xl" />
         <SkillsSection locale={locale} />
+        <div className="section-divider mx-auto max-w-6xl" />
         <ProjectsSection locale={locale} />
+        <div className="section-divider mx-auto max-w-6xl" />
         <ContactSection locale={locale} />
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 bg-[#060913]/75 py-7 backdrop-blur-xl">
+      <footer className="relative z-10 border-t border-white/10 bg-[#050811]/90 py-8 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-300 sm:flex-row sm:px-6 lg:px-8">
-          <span>
-            © {new Date().getFullYear()} {copy.footer.rights}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-cyan-400/30 bg-cyan-400/10 font-mono text-[11px] font-bold text-cyan-300">
+              JZ
+            </span>
+            <span>
+              © {new Date().getFullYear()} {copy.footer.rights}
+            </span>
+          </div>
+
           <div className="flex items-center gap-4">
             <a
               href={`mailto:${profile.email}`}
@@ -88,6 +110,14 @@ export function PortfolioExperience({ locale }: { locale: Locale }) {
               className="text-slate-300 transition hover:text-cyan-300"
             >
               <Github className="h-4 w-4" />
+            </a>
+            <span className="h-4 w-px bg-white/15" />
+            <a
+              href="#hero"
+              aria-label={copy.nav.hero}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-200"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
