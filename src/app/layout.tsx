@@ -43,9 +43,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Jamil Zarei | Petroleum Engineer & AI Software Engineering",
+  title: "Jamil Zarei | Petroleum Engineer & Software Developer",
   description:
-    "Personal portfolio of Jamil Zarei — Petroleum Engineer (MSc, Sharif University) with field & research experience in oil and gas reservoirs and AI Software Engineering.",
+    "Personal portfolio of Jamil Zarei — Petroleum Engineer (MSc, Sharif University) and Software Developer building engineering tools and full-stack web applications.",
 };
 
 export default function RootLayout({

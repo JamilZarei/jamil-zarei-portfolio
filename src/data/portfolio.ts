@@ -19,8 +19,8 @@ export const portfolioContent: PortfolioContent = {
       fa: "تهران، ایران",
     },
     availability: {
-      en: "Petroleum Engineering & AI Software Engineering",
-      fa: "مهندسی نفت و AI Software Engineering",
+      en: "Petroleum Engineer & Software Developer",
+      fa: "مهندس نفت و توسعه‌دهنده نرم‌افزار",
     },
     portraitPath: "/images/jamil-portrait.jpg",
     email: "jamilzarei@gmail.com",
@@ -49,12 +49,12 @@ export const portfolioContent: PortfolioContent = {
       ],
     },
     learningPathHeading: {
-      en: "Programming & AI Software Engineering",
-      fa: "برنامه‌نویسی و AI Software Engineering",
+      en: "Programming & Software Development",
+      fa: "برنامه‌نویسی و توسعه نرم‌افزار",
     },
     learningPathBody: {
-      en: "Alongside petroleum engineering, I build software for technical and general workflows. Starting from OpenFOAM CFD simulations and Python/VBA engineering tools, I completed the AI Software Engineering Pro Bootcamp at Starcoach and develop full-stack applications with Next.js, FastAPI, PostgreSQL, and Docker.",
-      fa: "در کنار مهندسی نفت، روی توسعه نرم‌افزار برای مسائل فنی و عمومی کار می‌کنم. این مسیر را با شبیه‌سازی عددی در OpenFOAM و ساخت ابزارهای مهندسی با Python و VBA شروع کردم و پس از گذراندن دوره AI Software Engineering در استارکوچ، اپلیکیشن‌های وب و بک‌اند را با Next.js، FastAPI، PostgreSQL و Docker پیاده‌سازی می‌کنم.",
+      en: "Alongside petroleum engineering, I build software for technical and general workflows. Starting from OpenFOAM CFD simulations and Python/VBA engineering tools, I completed specialized courses and develop full-stack applications with Next.js, FastAPI, PostgreSQL, and Docker.",
+      fa: "در کنار مهندسی نفت، روی توسعه نرم‌افزار برای مسائل فنی و عمومی کار می‌کنم. این مسیر را با شبیه‌سازی عددی در OpenFOAM و ساخت ابزارهای مهندسی با Python و VBA شروع کردم و پس از گذراندن دوره‌های تخصصی، اپلیکیشن‌های وب و بک‌اند را با Next.js، FastAPI، PostgreSQL و Docker پیاده‌سازی می‌کنم.",
     },
   },
 
@@ -382,8 +382,8 @@ export const portfolioContent: PortfolioContent = {
     {
       id: "software-ai",
       title: {
-        en: "AI Software Engineering & Python",
-        fa: "AI Software Engineering و Python",
+        en: "Software Development & Python",
+        fa: "توسعه نرم‌افزار و Python",
       },
       subtitle: {
         en: "Engineering automation, backend APIs, and full-stack web apps",
@@ -392,9 +392,9 @@ export const portfolioContent: PortfolioContent = {
       accent: "indigo",
       skills: [
         { name: "Python (NumPy, Pandas, scikit-learn)", featured: true },
-        { name: "AI Software Engineering", featured: true },
         { name: "Next.js & TypeScript", featured: true },
         { name: "FastAPI & PostgreSQL", featured: true },
+        { name: "Full-Stack Development", featured: true },
         { name: "Excel VBA & xlwings" },
         { name: "Prisma & MongoDB" },
         { name: "Docker & Git" },

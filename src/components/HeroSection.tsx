@@ -32,17 +32,16 @@ export function HeroSection({ locale }: { locale: Locale }) {
                 </span>
               </h1>
 
-              <p className="mt-3 flex flex-wrap items-center gap-2 text-base font-medium text-cyan-300 sm:text-lg">
-                <span>{profile.headline[locale]}</span>
-                <span className="text-slate-500">·</span>
-                <span
-                  dir="ltr"
-                  style={{ fontFamily: "var(--font-sans-en)" }}
-                  className="text-sm font-medium text-amber-200/95 sm:text-base"
-                >
-                  AI Software Engineering
-                </span>
-              </p>
+              <div className="mt-3 flex flex-col gap-1">
+                <p className="text-lg font-semibold text-cyan-300 sm:text-xl">
+                  {profile.headline[locale]}
+                </p>
+                <p className="text-base font-medium text-amber-200/95 sm:text-lg">
+                  {locale === "fa"
+                    ? "توسعه‌دهنده نرم‌افزار"
+                    : "Software Developer"}
+                </p>
+              </div>
 
               <p className="body-copy mt-5 text-sm leading-7 text-slate-200 sm:text-base sm:leading-8">
                 {profile.subheadline[locale]}

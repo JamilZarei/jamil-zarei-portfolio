@@ -116,7 +116,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       filterAll: "All Projects",
       categories: {
         "engineering-software": "Engineering Software",
-        "ai-web": "AI Software & Web",
+        "ai-web": "Web & Software",
         "reservoir-research": "Reservoir & Research",
       },
       viewDetails: "Project Details",
@@ -198,7 +198,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       filterAll: "همه پروژه‌ها",
       categories: {
         "engineering-software": "نرم‌افزار مهندسی",
-        "ai-web": "وب و AI Software",
+        "ai-web": "وب و نرم‌افزار",
         "reservoir-research": "مخزن و پژوهش",
       },
       viewDetails: "جزئیات پروژه",
@@ -211,7 +211,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       eyebrow: "تماس با من",
       heading: "در ارتباط باشیم",
       description:
-        "برای فرصت‌های شغلی مهندسی نفت، پروژه‌های AI Software Engineering یا گفت‌وگوی فنی می‌توانید از راه‌های زیر در تماس باشید.",
+        "برای فرصت‌های شغلی مهندسی نفت، پروژه‌های توسعه نرم‌افزار یا گفت‌وگوی فنی می‌توانید از راه‌های زیر در تماس باشید.",
       directTitle: "راه‌های ارتباطی مستقیم",
       copy: "کپی",
       copied: "کپی شد",
@@ -221,7 +221,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       emailLabel: "ایمیل",
       emailPlaceholder: "name@company.com",
       subjectLabel: "موضوع (اختیاری)",
-      subjectPlaceholder: "همکاری در مهندسی نفت یا AI Software Engineering",
+      subjectPlaceholder: "همکاری در مهندسی نفت یا توسعه نرم‌افزار",
       messageLabel: "پیام",
       messagePlaceholder: "پیام خود را اینجا بنویسید...",
       submit: "ارسال پیام",
