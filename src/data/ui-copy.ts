@@ -116,7 +116,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       filterAll: "All Projects",
       categories: {
         "engineering-software": "Engineering Software",
-        "ai-web": "Web & Software",
+        "ai-web": "General Software",
         "reservoir-research": "Reservoir & Research",
       },
       viewDetails: "Project Details",
@@ -198,7 +198,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       filterAll: "همه پروژه‌ها",
       categories: {
         "engineering-software": "نرم‌افزار مهندسی",
-        "ai-web": "وب و نرم‌افزار",
+        "ai-web": "نرم‌افزار عمومی",
         "reservoir-research": "مخزن و پژوهش",
       },
       viewDetails: "جزئیات پروژه",

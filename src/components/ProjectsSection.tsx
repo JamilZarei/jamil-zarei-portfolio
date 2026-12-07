@@ -59,8 +59,8 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
   const filterOptions: Array<[CategoryFilter, string]> = [
     ["all", copy.projects.filterAll],
     ["engineering-software", copy.projects.categories["engineering-software"]],
-    ["ai-web", copy.projects.categories["ai-web"]],
     ["reservoir-research", copy.projects.categories["reservoir-research"]],
+    ["ai-web", copy.projects.categories["ai-web"]],
   ];
 
   // Keep every row perfectly balanced with zero orphan cards
