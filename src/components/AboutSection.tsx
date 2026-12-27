@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import {
   Award,
   Briefcase,
@@ -161,14 +162,18 @@ export function AboutSection({ locale }: { locale: Locale }) {
             />
 
             <div className="space-y-6">
-              {visibleMilestones.map((item) => {
+              {visibleMilestones.map((item, idx) => {
                 const isExp = item.kind === "experience";
                 const Icon = isExp ? Briefcase : GraduationCap;
                 const moniker = MILESTONE_MONIKER[item.id] ?? "PRO";
 
                 return (
-                  <article
+                  <motion.article
                     key={item.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
                     className="relative"
                   >
                     {/* Glowing chronological node on the axis */}
@@ -247,7 +252,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
                         ))}
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>

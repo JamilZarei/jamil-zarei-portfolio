@@ -1,18 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { MotionConfig } from "framer-motion";
 import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
 import type { Locale } from "@/lib/locale";
 import type { SectionId } from "@/data/types";
 import { portfolioContent } from "@/data/portfolio";
 import { uiCopy } from "@/data/ui-copy";
-import { StageCanvas } from "./stage/StageCanvas";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { AboutSection } from "./AboutSection";
 import { SkillsSection } from "./SkillsSection";
 import { ProjectsSection } from "./ProjectsSection";
 import { ContactSection } from "./ContactSection";
+
+const StageCanvas = dynamic(
+  () => import("./stage/StageCanvas").then((mod) => mod.StageCanvas),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050811]"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_28%_45%,rgba(34,211,238,0.16),transparent_48%),radial-gradient(ellipse_at_72%_65%,rgba(99,102,241,0.14),transparent_50%),radial-gradient(ellipse_at_45%_32%,rgba(245,158,11,0.08),transparent_42%)]" />
+      </div>
+    ),
+  }
+);
 
 const SECTION_IDS: SectionId[] = ["hero", "about", "skills", "projects", "contact"];
 
@@ -58,9 +74,10 @@ export function PortfolioExperience({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <StageCanvas locale={locale} />
-      <Navbar locale={locale} activeSection={activeSection} />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-clip">
+        <StageCanvas locale={locale} />
+        <Navbar locale={locale} activeSection={activeSection} />
 
       <main className="relative z-10 overflow-x-clip">
         <HeroSection locale={locale} />
@@ -122,6 +139,7 @@ export function PortfolioExperience({ locale }: { locale: Locale }) {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

@@ -22,6 +22,25 @@ describe("POST /api/contact", () => {
     expect(data.errors.message).toBeDefined();
   });
 
+  it("silently ignores honeypot spam submissions with 200", async () => {
+    const request = new Request("http://localhost:3000/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Spammer",
+        email: "spam@bot.test",
+        message: "Automated spam message payload",
+        website: "https://evil.example",
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as { ok: boolean; delivery: string };
+    expect(data.ok).toBe(true);
+    expect(data.delivery).toBe("ignored");
+  });
+
   it("returns 200 with mailto-fallback when RESEND_API_KEY is unset", async () => {
     const previousKey = process.env.RESEND_API_KEY;
     delete process.env.RESEND_API_KEY;

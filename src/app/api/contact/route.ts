@@ -18,6 +18,10 @@ export async function POST(request: Request) {
   }
 
   const validation = validateContactSubmission(body);
+  if (validation.isSpam) {
+    return NextResponse.json({ ok: true, delivery: "ignored" });
+  }
+
   if (!validation.valid || !validation.sanitized) {
     return NextResponse.json(
       { ok: false, errors: validation.errors },

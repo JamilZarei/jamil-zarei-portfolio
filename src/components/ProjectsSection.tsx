@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Code2,
@@ -44,11 +45,16 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!selected) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [selected]);
 
   const visibleProjects =
@@ -96,9 +102,13 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
         />
 
         <div className={`grid items-stretch gap-6 ${gridColsClass}`}>
-          {visibleProjects.map((project) => (
-            <article
+          {visibleProjects.map((project, idx) => (
+            <motion.article
               key={project.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.42, delay: (idx % 2) * 0.06 }}
               className="glass-panel glass-panel-hover group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl"
             >
               {/* Bespoke technical/UI visual preview */}
@@ -163,24 +173,35 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                   </div>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
 
-      {/* Enhanced Visual Project Detail Modal */}
-      {selected && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-detail-title"
-          onClick={() => setSelected(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="glass-surface relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-cyan-400/30"
+      {/* Enhanced Visual Project Detail Modal with Scroll-Lock & Smooth Transitions */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            key="project-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-detail-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           >
+            <motion.div
+              key="project-modal-panel"
+              initial={{ opacity: 0, scale: 0.96, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-surface relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-cyan-400/30"
+            >
             <ProjectVisual projectId={selected.id} />
 
             <button
@@ -268,9 +289,10 @@ export function ProjectsSection({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

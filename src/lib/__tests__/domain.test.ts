@@ -79,17 +79,40 @@ describe("QualityTier resolution", () => {
 });
 
 describe("ContactSubmission validation & mailto fallback", () => {
-  it("rejects invalid payloads with field-level errors", () => {
-    const result = validateContactSubmission({
+  it("rejects invalid payloads with localized field-level errors", () => {
+    const enResult = validateContactSubmission({
       name: "J",
       email: "invalid-email",
       message: "Too short",
+      locale: "en",
     });
 
-    expect(result.valid).toBe(false);
-    expect(result.errors.name).toBeDefined();
-    expect(result.errors.email).toBeDefined();
-    expect(result.errors.message).toBeDefined();
+    expect(enResult.valid).toBe(false);
+    expect(enResult.errors.name).toContain("at least 2");
+    expect(enResult.errors.email).toBeDefined();
+    expect(enResult.errors.message).toBeDefined();
+
+    const faResult = validateContactSubmission({
+      name: "ج",
+      email: "invalid",
+      message: "کوتاه",
+      locale: "fa",
+    });
+    expect(faResult.valid).toBe(false);
+    expect(faResult.errors.name).toContain("حداقل ۲");
+    expect(faResult.errors.email).toContain("ایمیل معتبر");
+    expect(faResult.errors.message).toContain("حداقل ۱۰");
+  });
+
+  it("flags honeypot submissions as spam", () => {
+    const spamResult = validateContactSubmission({
+      name: "Bot",
+      email: "bot@spam.example",
+      message: "Buy cheap links now!",
+      website: "https://spam.example",
+    });
+    expect(spamResult.valid).toBe(true);
+    expect(spamResult.isSpam).toBe(true);
   });
 
   it("sanitizes valid payloads and builds a proper mailto link", () => {

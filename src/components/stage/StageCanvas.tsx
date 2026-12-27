@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/locale";
 
 export function StageCanvas({ locale }: { locale: Locale }) {
   const [tier, setTier] = useState<QualityTier>("static");
+  const [tabVisible, setTabVisible] = useState(true);
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
 
@@ -31,13 +32,20 @@ export function StageCanvas({ locale }: { locale: Locale }) {
       setTier(nextTier);
     };
 
+    const handleVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+
     updateTier();
+    handleVisibility();
     window.addEventListener("resize", updateTier);
+    document.addEventListener("visibilitychange", handleVisibility);
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     motionQuery.addEventListener("change", updateTier);
 
     return () => {
       window.removeEventListener("resize", updateTier);
+      document.removeEventListener("visibilitychange", handleVisibility);
       motionQuery.removeEventListener("change", updateTier);
     };
   }, []);
@@ -70,7 +78,6 @@ export function StageCanvas({ locale }: { locale: Locale }) {
 
   const quality = useMemo(() => getStageQualityConfig(tier), [tier]);
 
-  // First-paint atmospheric aurora glow (zero black flash before WebGL mounts)
   const heroGlowPos =
     locale === "fa"
       ? "bg-[radial-gradient(ellipse_at_28%_45%,rgba(34,211,238,0.16),transparent_48%),radial-gradient(ellipse_at_72%_65%,rgba(99,102,241,0.14),transparent_50%),radial-gradient(ellipse_at_45%_32%,rgba(245,158,11,0.08),transparent_42%)]"
@@ -86,6 +93,7 @@ export function StageCanvas({ locale }: { locale: Locale }) {
 
       {tier !== "static" && (
         <Canvas
+          frameloop={tabVisible ? "always" : "never"}
           className="h-full w-full"
           style={{ width: "100%", height: "100%" }}
           dpr={quality.dpr}

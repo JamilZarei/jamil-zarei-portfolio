@@ -43,6 +43,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [submitState, setSubmitState] = useState<SubmitState>({
     status: "idle",
   });
@@ -65,7 +66,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message, locale }),
+        body: JSON.stringify({ name, email, subject, message, website, locale }),
       });
 
       const data = (await response.json()) as {
@@ -189,6 +190,18 @@ export function ContactSection({ locale }: { locale: Locale }) {
                 <h3 className="text-base font-bold text-white">
                   {copy.contact.formTitle}
                 </h3>
+
+                {/* Hidden anti-spam honeypot field */}
+                <input
+                  type="text"
+                  name="website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -z-10 h-0 w-0 opacity-0"
+                />
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>

@@ -6,6 +6,8 @@ import { AmbientAudioEngine } from "@/lib/ambient-audio";
 import type { Locale } from "@/lib/locale";
 import { uiCopy } from "@/data/ui-copy";
 
+const AUDIO_MUTED_KEY = "portfolio_audio_muted";
+
 export function AmbientAudioToggle({ locale }: { locale: Locale }) {
   const engineRef = useRef<AmbientAudioEngine | null>(null);
   const userMutedRef = useRef(false);
@@ -13,6 +15,22 @@ export function AmbientAudioToggle({ locale }: { locale: Locale }) {
   const copy = uiCopy[locale];
 
   useEffect(() => {
+    try {
+      const savedMuted = window.localStorage.getItem(AUDIO_MUTED_KEY);
+      if (savedMuted === "true") {
+        userMutedRef.current = true;
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) {
+      userMutedRef.current = true;
+    }
+
     const engine = new AmbientAudioEngine();
     engineRef.current = engine;
 
@@ -34,14 +52,15 @@ export function AmbientAudioToggle({ locale }: { locale: Locale }) {
       window.removeEventListener("keydown", handleFirstInteraction);
     };
 
-    // Attempt subtle autoplay; if blocked by browser policy, start smoothly on first interaction
-    void tryStart();
-    window.addEventListener("pointerdown", handleFirstInteraction, {
-      passive: true,
-    });
-    window.addEventListener("keydown", handleFirstInteraction, {
-      passive: true,
-    });
+    if (!userMutedRef.current) {
+      void tryStart();
+      window.addEventListener("pointerdown", handleFirstInteraction, {
+        passive: true,
+      });
+      window.addEventListener("keydown", handleFirstInteraction, {
+        passive: true,
+      });
+    }
 
     return () => {
       cleanupListeners();
@@ -56,10 +75,20 @@ export function AmbientAudioToggle({ locale }: { locale: Locale }) {
 
     if (isPlaying) {
       userMutedRef.current = true;
+      try {
+        window.localStorage.setItem(AUDIO_MUTED_KEY, "true");
+      } catch {
+        // Ignore storage errors
+      }
       engine.stop();
       setIsPlaying(false);
     } else {
       userMutedRef.current = false;
+      try {
+        window.localStorage.setItem(AUDIO_MUTED_KEY, "false");
+      } catch {
+        // Ignore storage errors
+      }
       const started = await engine.start();
       setIsPlaying(started);
     }

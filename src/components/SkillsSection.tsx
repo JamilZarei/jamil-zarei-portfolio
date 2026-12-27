@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { Cpu, Flame, Layers } from "lucide-react";
 import type { Locale } from "@/lib/locale";
 import { portfolioContent } from "@/data/portfolio";
@@ -53,13 +54,17 @@ export function SkillsSection({ locale }: { locale: Locale }) {
         />
 
         <div className="grid items-stretch gap-5 sm:gap-6 lg:grid-cols-3">
-          {portfolioContent.skillGroups.map((group) => {
+          {portfolioContent.skillGroups.map((group, idx) => {
             const style = ACCENT_STYLES[group.accent];
             const Icon = style.Icon;
 
             return (
-              <div
+              <motion.div
                 key={group.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.42, delay: idx * 0.08 }}
                 className="glass-panel glass-panel-hover flex h-full min-w-0 flex-col rounded-3xl p-5 sm:p-6"
               >
                 <div className="flex items-center gap-3 sm:block">
@@ -97,7 +102,7 @@ export function SkillsSection({ locale }: { locale: Locale }) {
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

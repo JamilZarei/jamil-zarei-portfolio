@@ -43,9 +43,23 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jamil-zarei.vercel.app"),
   title: "Jamil Zarei | Petroleum Engineer & Software Developer",
   description:
     "Personal portfolio of Jamil Zarei — Petroleum Engineer (MSc, Sharif University) and Software Developer building engineering tools and full-stack web applications.",
+  openGraph: {
+    type: "website",
+    siteName: "Jamil Zarei",
+    title: "Jamil Zarei | Petroleum Engineer & Software Developer",
+    description:
+      "Petroleum Engineer (MSc, Sharif University) and Software Developer building reservoir engineering software and full-stack web applications.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jamil Zarei | Petroleum Engineer & Software Developer",
+    description:
+      "Petroleum Engineer (MSc, Sharif University) and Software Developer building reservoir engineering software and full-stack web applications.",
+  },
 };
 
 export default function RootLayout({

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { Globe, Menu, X } from "lucide-react";
 import { getAlternateLocale, type Locale } from "@/lib/locale";
 import type { SectionId } from "@/data/types";
@@ -18,6 +19,12 @@ interface NavbarProps {
 
 export function Navbar({ locale, activeSection }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
   const copy = uiCopy[locale];
   const alternate = getAlternateLocale(locale);
 
@@ -110,6 +117,12 @@ export function Navbar({ locale, activeSection }: NavbarProps) {
           </div>
         </>
       )}
+      {/* Subtle 2px scroll progress indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX, transformOrigin: locale === "fa" ? "100% 50%" : "0% 50%" }}
+        className="pointer-events-none h-[2px] w-full bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-400"
+      />
     </header>
   );
 }
