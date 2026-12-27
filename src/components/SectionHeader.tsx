@@ -16,7 +16,7 @@ export function SectionHeader({
   return (
     <div className="mb-10 border-b border-white/10 pb-6 sm:mb-12 sm:pb-8">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
+        <div className={action ? "max-w-2xl" : "w-full"}>
           <div className="inline-flex items-center gap-3">
             <span className="font-mono text-xs font-semibold text-amber-400/90">
               {index}
